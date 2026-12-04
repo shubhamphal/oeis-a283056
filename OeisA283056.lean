@@ -7899,8 +7899,8 @@ theorem polycube_cavity_loomis_whitney_lower {d n m : ℕ} (hd : 2 ≤ d) (hn : 
         _ = ∏ i : Fin d, (2 * ((H.image (proj i)).card : ℝ)) := by
             rw [prod_mul_distrib]; simp
         _ ≤ ∏ _i : Fin d, (P.card : ℝ) :=
-            prod_le_prod (fun _ _ => by positivity)
-              fun i _ => by exact_mod_cast hproj_le i
+            by
+              gcongr with i _; exact_mod_cast hproj_le i
         _ = (P.card : ℝ) ^ d := by simp
     exact_mod_cast hr
   refine ⟨h1, ?_⟩
@@ -8873,9 +8873,9 @@ theorem polycube_dimensional_phase_transition :
       | zero =>
         refine ⟨V, fun k => 6 * (2 * k + 1) * (2 * k + 3), hV_mono, hV_pos,
           fun k => polycube_dim3_rhombic_dodecahedron.1 (k + 1) (by omega), hVL_lim, ?_⟩
-        convert polycube_dim3_rhombic_dodecahedron.2.2.2 using 2
-        · simp only [V]; push_cast; norm_num
-        · norm_num
+        rw [show 2 * ((0 + 3 : ℕ) : ℝ) - 6 + 3 * (2 : ℝ) ^ ((1 : ℝ) / 3) =
+            3 * (2 : ℝ) ^ ((1 : ℝ) / 3) by norm_num]
+        exact polycube_dim3_rhombic_dodecahedron.2.2.2.congr fun k => by dsimp only [V]; norm_num
       | succ t ih =>
         set d := t + 3; have hd3 : 3 ≤ d := by omega
         rcases ih with ⟨N, M, hNm, hNp, hmem, hNL, hML⟩
