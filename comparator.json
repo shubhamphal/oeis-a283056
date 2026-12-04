@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA283056.isHole_iff_complement_component",
+    "OeisA283056.ceil_two_sqrt_eq_nat_sqrt",
+    "OeisA283056.min_polyomino_perimeter",
+    "OeisA283056.oeis_a283056",
+    "OeisA283056.minEnclosingSize_eq_and_odd",
+    "OeisA283056.minEnclosingSize_initial_fifty",
+    "OeisA283056.dual_max_enclosed_hole",
+    "OeisA283056.extremal_enclosing_iff",
+    "OeisA283056.orthogonallyConvex_corona8_structure",
+    "OeisA283056.extremal_corona_bridge_law",
+    "OeisA283056.three_bridge_classification_and_spectrum",
+    "OeisA283056.min_multi_hole_size",
+    "OeisA283056.multiHole_fragmentation_gap",
+    "OeisA283056.two_hole_subadditivity_and_lpocket",
+    "OeisA283056.min_cyclic_enclosing_size",
+    "OeisA283056.min_strong_enclosing_size",
+    "OeisA283056.min_king_enclosing_size",
+    "OeisA283056.polycubeCavitySizes_two_eq",
+    "OeisA283056.min_polycube_orthotope_cavity",
+    "OeisA283056.min_polycube_unit_and_domino_cavity",
+    "OeisA283056.polycube_cavity_loomis_whitney_lower",
+    "OeisA283056.polycube_dim3_rhombic_dodecahedron",
+    "OeisA283056.polycube_dimensional_phase_transition"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

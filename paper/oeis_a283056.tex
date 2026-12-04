@@ -1,0 +1,601 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\setlength{\textwidth}{6.2in}
+\setlength{\textheight}{8.6in}
+\setlength{\oddsidemargin}{0.15in}
+\setlength{\evensidemargin}{0.15in}
+\setlength{\topmargin}{0.0in}
+\setlength{\emergencystretch}{1.5em}
+
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=2.0em,itemsep=2pt,topsep=4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+
+\newcommand{\leanid}[1]{\texttt{\small #1}}
+\newcommand{\leandecl}[2]{\texttt{\small #1}\ (\texttt{\small L#2})}
+
+\title[Minimum Polyominoes Enclosing Holes and OEIS A283056]{Minimum Polyominoes Enclosing Given Holes: Exact Resolution of OEIS A283056, Extremal Rigidity, Multi-Hole Nesting, Connectivity Regimes, and Polycube Cavities}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05B50, 52C05; Secondary 05A15, 05C10, 52A38}
+\keywords{Polyomino, enclosed hole, discrete isoperimetric inequality, orthogonal convexity, corona-bridge cancellation, multi-hole nesting, site perimeter, polycube cavity, discrete rhombic dodecahedron}
+
+\begin{document}
+
+\begin{abstract}
+For each integer $n \ge 1$, let $a(n)$ denote the least number of cells in a polyomino $P \subset \mathbb{Z}^2$ whose complement $\mathbb{Z}^2 \setminus P$ admits a finite $4$-connected component $H$ of cardinality $n$, with $a(0) = 0$. First, we prove unconditionally that $a(n) = 2 \lceil 2 \sqrt{n} \rceil + 3 = 2 \lfloor \sqrt{4 n - 1} \rfloor + 5$ for every $n \ge 1$, establishing the exact additive shift $a(n) = p_{\min}(n) + 3$ over the minimal edge perimeter $p_{\min}(n) = 2 \lceil 2 \sqrt{n} \rceil$ of an $n$-cell polyomino, proving that $a(n)$ is always odd, verifying the fifty values $a(0), \ldots, a(49)$, and showing that for every $m \ge 7$ the largest hole enclosed by an $m$-omino has cardinality $\lfloor \lfloor (m - 3) / 2 \rfloor^2 / 4 \rfloor$ (with no holes for $m \le 6$). Second, we characterize all extremal pairs $(P, H)$ by five necessary and sufficient conditions, show that the $8$-corona $N_8(H)$ of any orthogonally convex polyomino $H$ is a $2$-regular $4$-graph of cardinality $2 (W(H) + L(H)) + 4$ in which $N_8(H) \setminus N_4(H)$ is a $4$-independent set of size $4 + c(H)$ (where $c(H)$ counts degree-$2$ concave corners of $N_4(H)$), and deduce $|N_4(H)| = 2 \lceil 2 \sqrt{n} \rceil - c(H)$, $|P \setminus N_4(H)| = 3 + c(H)$, and four-component count $4 + c(H)$ for $N_4(H)$. Consequently, a three-bridge extremal polyomino exists if and only if $n = w l$ with $w + l = \lceil 2 \sqrt{n} \rceil$; every prime $p \ge 5$ requires at least $4$ bridges and $5$ corona components, while the maximum extremal bridge count is unbounded. Third, for every $n \ge 2$ we determine the exact minimum size $a_{\mathrm{multi}}(n)$ of a polyomino admitting at least two holes of total size $n$: setting $s(k) = \lceil 2 \sqrt{k} \rceil$, one has $a_{\mathrm{multi}}(n) = 2 s(n - 1) + 7$ when $n - 1 \in \{q^2, q(q + 1)\}$ and $a_{\mathrm{multi}}(n) = s(n + 2) + s(n - 1) + 5$ otherwise, forcing $a_{\mathrm{multi}}(n) - a(n) \in \{2, 3\}$, and for every $m \ge 4$ corner L-pocket nesting achieves exact two-hole minimum $a_2(m^2 - 3, 1) = 4 m + 5$, strictly below the side-by-side rectangular minimum $4 m + 7$. Fourth, we prove that cyclic and strong Jordan ($8$-connected hole) enclosures both have exact minimum $2 \lceil 2 \sqrt{n} \rceil + 4$, whereas $8$-connected polyplets enclosing a $4$-connected hole have exact minimum $\lceil \sqrt{8 n - 4} \rceil + 2$ for all $n \ge 1$ via a telescoping bipartite Minkowski shift. Fifth, in $\mathbb{Z}^d$ ($d \ge 2$), a signed-axis spanning-tree filtration shows that enclosing any orthotope $\prod_{i=1}^d [0, L_i)$ requires exactly $2 \sum_{i=1}^d \prod_{j \ne i} L_j + (2 d - 1)$ cells, giving $a^{(d)}(1) = 4 d - 1$ and $a^{(d)}(2) = 6 d - 3$, alongside the universal lower bound $a^{(d)}(n) \ge 2 n^{(d-1)/d}$; yet stitched discrete rhombic dodecahedra in $\mathbb{Z}^3$ achieve $a^{(3)}(16 k^3 + 12 k^2 + 4 k + 1) \le 6 (2 k + 1)(2 k + 3)$ with limiting ratio $3 \cdot 2^{1/3} < 4 < 6$, and prism lifts attain limiting ratio $2 d - 6 + 3 \cdot 2^{1/3} < 2 d - 2$ in every dimension $d \ge 3$, strictly breaking the hypercubic surface-area barrier $2 d n^{(d-1)/d}$. Every result is formally verified in Lean 4 from the standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Background and problem statement}
+
+A \emph{polyomino} \cite{Golomb1994} is a finite nonempty $4$-connected subset $P$ of the square lattice $\mathbb{Z}^2$, where two cells $p = (x_1, y_1)$ and $q = (x_2, y_2)$ are $4$-adjacent (edge-adjacent) when $|x_1 - x_2| + |y_1 - y_2| = 1$. A \emph{hole} of $P$ is a finite $4$-connected component $H$ of the complement $\mathbb{Z}^2 \setminus P$; equivalently, $H \subset \mathbb{Z}^2$ is a polyomino disjoint from $P$ such that every $4$-neighbor of every cell of $H$ lies in $H \cup P$.
+
+On February 27, 2017, Dmitry Kamenetsky introduced OEIS sequence A283056 \cite{Kamenetsky2017}, defined as ``\emph{Size of the smallest polyomino that admits a hole of size $n$.}'' (with offset $0$ and convention $a(0) = 0$), recording the initial values
+
+\[
+a(0) = 0,\quad a(1) = 7,\quad a(2) = 9,\quad a(3) = 11,\quad a(4) = 11,\quad a(5) = 13,\quad a(6) = 13.
+\]
+
+By the classical theorem of Harary and Harborth \cite{HararyHarborth1976} (rediscovered and generalized in \cite{BollobasLeader1991,MalenRoldanToala2023,WangWang1977,YackelMeyerChristou1997} and tabulated as OEIS A027709 by Jonathan Custance \cite{Custance1999}), the minimum unit-edge perimeter of an $n$-cell polyomino ($n \ge 1$) is
+
+\[
+p_{\min}(n) = 2 s(n), \qquad s(n) = \lceil 2 \sqrt{n} \rceil = \lfloor \sqrt{4 n - 1} \rfloor + 1.
+\]
+
+Comparing $a(n)$ with $p_{\min}(n)$ and with the minimum perimeter $p_{\mathrm{rect}}(n)$ of an integer-sided rectangle of exact area $n$ (OEIS A262767, introduced by Tim Cieplowski \cite{Cieplowski2015}), Kamenetsky observed the rectangular upper bound $a(n) \le p_{\mathrm{rect}}(n) + 3$, proposed the heuristic lower bound $a(n) \ge p_{\min}(n) + 3$ by counting three extra diagonal corner cells, and asked in \cite{Kamenetsky2017} whether equality $a(n) = p_{\min}(n) + 3 = 2 \lceil 2 \sqrt{n} \rceil + 3$ holds for every $n \ge 1$.
+
+Note that the naive lower bound $|P| \ge |N_4(H)| + 3$ does not directly compare $|N_4(H)|$ against $p_{\min}(n)$: whenever a hole $H$ has concave corners (cells of the $4$-corona $N_4(H)$ adjacent to two or more cells of $H$), the site boundary $|N_4(H)|$ drops strictly below the edge perimeter $p(H)$ (for instance, for the $L$-tromino at $n = 3$ one has $p(H) = 8$ but $|N_4(H)| = 7$, and for an $n$-cell Aztec diamond one has $|N_4(H)| \sim 2 \sqrt{2} \sqrt{n} \ll 4 \sqrt{n}$ \cite{Sieben2008}), so any rigorous proof must balance corona savings from concavity against the exact Steiner bridging cost needed to merge the components of $N_4(H)$ into a single $4$-connected polyomino (in dimension $d = 3$ this balance in fact breaks down completely; see Theorem 1.5).
+
+On March 25 and June 7, 2026, Peter Exley \cite{Kamenetsky2017} extended A283056 through $a(49) = 31$ by bounded-region enumeration, verifying that $a(n) = p_{\min}(n) + 3$ for all $1 \le n \le 49$ while explicitly noting that global minimality over arbitrary unbounded holes remained unproved in general. Exley also stated in \cite{Kamenetsky2017} that in each optimal configuration the corona of $H$ breaks into four connected pieces joined by three bridge cells. Extremal relations between polyomino size and hole count were studied from the complementary maximum-hole direction $f(m) = \frac{1}{2} m + o(m)$ by Malen and Rold\'an-Roa \cite{MalenRoldanRoa2020}, and the three-dimensional analogue $a^{(3)}(n)$ (smallest polycube admitting a cavity of size $n$) was introduced on August 19, 2026 by Stephen J. Pursey as OEIS A399136 \cite{Pursey2026}, whereas minimal-area three-dimensional polycubes were characterized by Alonso and Cerf \cite{AlonsoCerf1996}.
+
+\subsection{Summary of main results}
+
+We resolve Kamenetsky's conjecture unconditionally for all $n \ge 1$ and establish five interconnected theorems that govern single-hole enclosure, extremal rigidity and bridge spectra, multi-hole total-area and two-hole nesting optimization, altered connectivity pairs, and general-dimension polycube cavities in $\mathbb{Z}^d$ (with exact Lean~4 theorem anchors indexed in Table~\ref{tab:lean}).
+
+\begin{theorem}[{Exact resolution of OEIS A283056 and dual quarter-square law}]
+
+\leavevmode
+
+\begin{enumerate}
+
+\item For every finite $P, H \subset \mathbb{Z}^2$, the predicate \leanid{IsHole P H} holds if and only if $H$ coincides with the $4$-connected component of some cell $p \in \mathbb{Z}^2 \setminus P$ inside $\mathbb{Z}^2 \setminus P$.
+
+\item For every integer $n \ge 1$, the least unit-edge perimeter of an $n$-cell polyomino is $p_{\min}(n) = 2 \lceil 2 \sqrt{n} \rceil$ (OEIS A027709 \cite{Custance1999,HararyHarborth1976}), and the least cardinality of a polyomino admitting a hole of size $n$ (OEIS A283056 \cite{Kamenetsky2017}) is
+
+\[
+a(n) = 2 \lceil 2 \sqrt{n} \rceil + 3 = 2 \lfloor \sqrt{4 n - 1} \rfloor + 5.
+\]
+
+In particular, $a(n)$ is odd for every $n \ge 1$, and the formula reproduces all fifty tabulated values $a(0), a(1), \ldots, a(49)$ of \cite{Kamenetsky2017}.
+
+\item No polyomino of cardinality $m \le 6$ admits a hole, and for every $m \ge 7$ the greatest cardinality of a hole admitted by any $m$-omino is the exact quarter-square (OEIS A002620 \cite{SloaneA002620})
+
+\[
+M(m) = \left\lfloor \frac{\lfloor (m - 3) / 2 \rfloor^2}{4} \right\rfloor.
+\]
+
+\end{enumerate}
+
+\end{theorem}
+
+Write $W(S)$ and $L(S)$ for the horizontal and vertical bounding-box spans of a nonempty finite set $S \subset \mathbb{Z}^2$, write $N_4(H) = \{v \in \mathbb{Z}^2 \setminus H : \exists u \in H,\, \mathrm{Adj}_4(u, v)\}$ and $N_8(H) = \{v \in \mathbb{Z}^2 \setminus H : \exists u \in H,\, \mathrm{Adj}_8(u, v)\}$ for its $4$- and $8$-coronas, write $\deg_S(v) = |\{u \in S : \mathrm{Adj}_4(u, v)\}|$, write $c(H) = |\{v \in N_4(H) : \deg_H(v) = 2\}|$ for the number of concave corners of $H$, and write $\kappa_4(S)$ for the number of $4$-connected components of $S$.
+
+\begin{theorem}[{Complete extremal rigidity, $2$-regular $8$-corona structure, and corona-bridge spectrum}]
+
+\leavevmode
+
+\begin{enumerate}
+
+\item For $n \ge 1$, a polyomino $P$ with a hole $H$ of size $n$ satisfies $|P| = a(n)$ if and only if: (i) the induced $4$-graph of $P$ is a tree (having $|P| - 1$ undirected edges); (ii) $H$ is the unique hole of $P$; (iii) both $H$ and $P \cup H$ are orthogonally convex; (iv) $W(H) + L(H) = \lceil 2 \sqrt{n} \rceil$; and (v) $W(P \cup H) = W(H) + 2$ and $L(P \cup H) = L(H) + 2$.
+
+\item For every orthogonally convex polyomino $H$, the $8$-corona $N_8(H)$ is $2$-regular under $4$-adjacency with $|N_8(H)| = 2 (W(H) + L(H)) + 4$, and the pure-diagonal set $D(H) = N_8(H) \setminus N_4(H)$ is $4$-independent of cardinality $4 + c(H)$. Consequently, for every extremal pair $(P, H)$ with $|H| = n \ge 1$, every $v \in N_4(H)$ satisfies $\deg_H(v) \in \{1, 2\}$, and
+
+\[
+|N_4(H)| = 2 \lceil 2 \sqrt{n} \rceil - c(H), \qquad |P \setminus N_4(H)| = 3 + c(H), \qquad \kappa_4(N_4(H)) = 4 + c(H),
+\]
+
+with $c(H) = 0$ if and only if $H$ is a full $W(H) \times L(H)$ rectangle.
+
+\item An extremal pair $(P, H)$ of hole size $n \ge 1$ with three bridge cells $|P \setminus N_4(H)| = 3$ (equivalently $\kappa_4(N_4(H)) = 4$) exists if and only if there exist $w, l \in \mathbb{N}$ with $w l = n$ and $w + l = \lceil 2 \sqrt{n} \rceil$ (that is, $p_{\mathrm{rect}}(n) = p_{\min}(n)$ \cite{Cieplowski2015,Custance1999}). For every prime $p \ge 5$, the least bridge count among all extremal polyominoes for hole size $p$ is $4$ (with $5$ corona components), refuting the universal three-bridge assertion of \cite{Kamenetsky2017} on all primes $p \ge 5$ (and on $23$ of the $49$ indices $1 \le n \le 49$). Conversely, for every $K \ge 0$, there exist $n \ge 1$ and an extremal pair $(P, H)$ with $|H| = n$, $|P| = a(n)$, $|P \setminus N_4(H)| = 3 + K$, and $\kappa_4(N_4(H)) = 4 + K$.
+
+\end{enumerate}
+
+\end{theorem}
+
+\begin{theorem}[{Exact zero-exception multi-hole law, $\{2, 3\}$ fragmentation penalty, and corner L-pocket nesting}]
+
+\leavevmode
+
+\begin{enumerate}
+
+\item For every integer $n \ge 2$, the least cardinality $a_{\mathrm{multi}}(n)$ of a polyomino admitting two or more distinct holes whose sizes sum to $n$ is given, with no sporadic exceptions, by
+
+\[
+a_{\mathrm{multi}}(n) = \begin{cases} 2 s(n - 1) + 7 & \text{if } n - 1 \in \{q^2, q(q + 1) : q \in \mathbb{N}\}, \\ s(n + 2) + s(n - 1) + 5 & \text{otherwise,} \end{cases}
+\]
+
+where $s(k) = \lceil 2 \sqrt{k} \rceil$.
+
+\item For every $n \ge 2$, one has $a_{\mathrm{multi}}(n) - a(n) \in \{2, 3\}$; in particular a single hole uniquely minimizes $|P|$ among all hole configurations of total area $n$, with $a_{\mathrm{multi}}(m^2 + 1) = a(m^2 + 1) + 2$ for all $m \ge 1$ and $a_{\mathrm{multi}}(m^2) = a(m^2) + 3$ for all $m \ge 2$.
+
+\item Write $a_2(n_1, n_2)$ for the least cardinality of a polyomino admitting two distinct holes of sizes $n_1, n_2 \ge 1$. For all $n_1, n_2 \ge 1$, strict wall-sharing subadditivity $a_2(n_1, n_2) \le a(n_1) + a(n_2) - 3$ holds. Moreover, for every $m \ge 4$, corner L-pocket nesting achieves exact minimum $a_2(m^2 - 3, 1) = 4 m + 5$, whereas the minimum over all horizontal or vertical side-by-side rectangular configurations is $4 m + 7$ (starting at $(n_1, n_2) = (13, 1)$, where $a_2(13, 1) = 21 < 23$).
+
+\end{enumerate}
+
+\end{theorem}
+
+\begin{theorem}[{Exact connectivity-variant matrix}]
+
+For every integer $n \ge 1$:
+
+\begin{enumerate}
+
+\item The least cardinality of a cyclic (non-tree) $4$-connected polyomino admitting a $4$-connected hole of size $n$ is $a_{\mathrm{cyc}}(n) = 2 \lceil 2 \sqrt{n} \rceil + 4$.
+
+\item The least cardinality of a $4$-connected polyomino admitting a strong Jordan ($8$-connected) hole of size $n$ is $a_{4,8}(n) = 2 \lceil 2 \sqrt{n} \rceil + 4$.
+
+\item The least cardinality of an $8$-connected polyplet admitting a $4$-connected hole of size $n$ is
+
+\[
+a_{8,4}(n) = \begin{cases} \lceil 2 \sqrt{2 n} \rceil + 1 & \text{if } 2 n - 1 \text{ is a square,} \\ \lceil 2 \sqrt{2 n} \rceil + 2 & \text{otherwise} \end{cases} = \lceil \sqrt{8 n - 4} \rceil + 2,
+\]
+
+matching the minimal site-perimeter sequence of Sieben \cite[Theorem 5.3]{Sieben2008} and OEIS A261491 (introduced by Juhani Heino \cite{Heino2015}) and collapsing the leading asymptotic constant from $4$ to $2 \sqrt{2}$.
+
+\end{enumerate}
+
+\end{theorem}
+
+\begin{theorem}[{Higher-dimensional $\mathbb{Z}^d$ polycube cavities and the $d \ge 3$ sub-surface-area phase transition}]
+
+For $d \ge 2$ and $n \ge 1$, let $a^{(d)}(n)$ denote the least cardinality of a $(2 d)$-face-connected polycube $P \subset \mathbb{Z}^d$ admitting a finite face-connected complementary cavity $H$ of size $n$ (so $a^{(2)}(n) = a(n)$ is A283056 \cite{Kamenetsky2017} and $a^{(3)}(n)$ is A399136 \cite{Pursey2026}).
+
+\begin{enumerate}
+
+\item For every $d \ge 2$ and every axis-aligned orthotope $H = \prod_{i=1}^d [0, L_i)$ ($L_i \ge 1$), the least cardinality of a polycube admitting $H$ as a cavity is $2 \sum_{i=1}^d \prod_{j \ne i} L_j + (2 d - 1)$. In particular, $a^{(d)}(1) = 4 d - 1$ and $a^{(d)}(2) = 6 d - 3$ for all $d \ge 2$ (yielding $a^{(3)}(1) = 11$ and $a^{(3)}(2) = 15$).
+
+\item For every $d \ge 2$, every $n \ge 1$, and every $m$-cell polycube admitting an $n$-cell cavity, $2^d n^{d - 1} \le m^d$, hence $a^{(d)}(n) \ge 2 n^{(d - 1) / d}$.
+
+\item In dimension $d = 3$, for every $k \ge 1$ the stitched discrete rhombic dodecahedron encloses a cavity of cardinality $V_k = 16 k^3 + 12 k^2 + 4 k + 1$ using $P_k = 6 (2 k + 1)(2 k + 3) = 24 k^2 + 48 k + 18$ cells. One has $P_k < 6 V_k^{2/3}$ for every $k \ge 3$ (beginning at $V_3 = 553$ with $P_3 = 378 < 6 \cdot 553^{2/3} \approx 404.24$) and
+
+\[
+\lim_{k \to \infty} \frac{P_k}{V_k^{2/3}} = 3 \cdot 2^{1/3} \approx 3.77976 < 4 < 6.
+\]
+
+\item Whereas in dimension $d = 2$ one has $a^{(2)}(n) \ge 4 n^{1/2} + 3 > 2 d n^{(d - 1)/d}$ for every $n \ge 1$, in every dimension $d \ge 3$ there exist strictly increasing cavity sizes $N_k$ and achieving polycube sizes $M_k$ such that
+
+\[
+\lim_{k \to \infty} \frac{M_k}{N_k^{(d - 1)/d}} = 2 d - 6 + 3 \cdot 2^{1/3} < 2 d - 2 < 2 d.
+\]
+
+\end{enumerate}
+
+\end{theorem}
+
+Table~\ref{tab:planar} compares the exact planar functions $a(n)$, $a_{\mathrm{multi}}(n)$, $a_{\mathrm{cyc}}(n) = a_{4,8}(n)$, and $a_{8,4}(n)$ along with the minimum extremal bridge count $b_{\min}(n) = \min \{|P \setminus N_4(H)| : |H| = n,\, |P| = a(n)\}$ for $1 \le n \le 20$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact planar enclosure thresholds $a(n)$, $a_{\mathrm{multi}}(n)$, $a_{\mathrm{cyc}}(n) = a_{4,8}(n)$, and $a_{8,4}(n)$, together with $s(n) = \lceil 2 \sqrt{n} \rceil$ and the minimum extremal bridge count $b_{\min}(n)$, for $1 \le n \le 20$.}
+\label{tab:planar}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$n$ & $s(n)$ & $a(n)$ & $b_{\min}(n)$ & $a_{\mathrm{multi}}(n)$ & $a_{\mathrm{multi}}(n) - a(n)$ & $a_{\mathrm{cyc}}(n) = a_{4,8}(n)$ & $a_{8,4}(n)$ \\
+\midrule
+1 & 2 & 7 & 3 & -- & -- & 8 & 4 \\
+2 & 3 & 9 & 3 & 11 & 2 & 10 & 6 \\
+3 & 4 & 11 & 3 & 13 & 2 & 12 & 7 \\
+4 & 4 & 11 & 3 & 14 & 3 & 12 & 8 \\
+5 & 5 & 13 & 4 & 15 & 2 & 14 & 8 \\
+6 & 5 & 13 & 3 & 16 & 3 & 14 & 9 \\
+7 & 6 & 15 & 4 & 17 & 2 & 16 & 10 \\
+8 & 6 & 15 & 3 & 18 & 3 & 16 & 10 \\
+9 & 6 & 15 & 3 & 18 & 3 & 16 & 11 \\
+10 & 7 & 17 & 3 & 19 & 2 & 18 & 11 \\
+11 & 7 & 17 & 4 & 20 & 3 & 18 & 12 \\
+12 & 7 & 17 & 3 & 20 & 3 & 18 & 12 \\
+13 & 8 & 19 & 4 & 21 & 2 & 20 & 12 \\
+14 & 8 & 19 & 4 & 21 & 2 & 20 & 13 \\
+15 & 8 & 19 & 3 & 22 & 3 & 20 & 13 \\
+16 & 8 & 19 & 3 & 22 & 3 & 20 & 14 \\
+17 & 9 & 21 & 4 & 23 & 2 & 22 & 14 \\
+18 & 9 & 21 & 3 & 23 & 2 & 22 & 14 \\
+19 & 9 & 21 & 4 & 24 & 3 & 22 & 15 \\
+20 & 9 & 21 & 3 & 24 & 3 & 22 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Boundary Decomposition and Exact Resolution of OEIS A283056}
+
+\subsection{Directed boundary splitting and the tree perimeter inequality}
+
+For any finite set $S \subset \mathbb{Z}^2$, partition the $4 |S|$ directed unit edges emanating from $S$ into the directed boundary $\partial S = \{(u, v) : u \in S,\, v \notin S,\, \mathrm{Adj}_4(u, v)\}$ and the directed internal edge set $I(S) = \{(u, v) : u, v \in S,\, \mathrm{Adj}_4(u, v)\}$, so that $p(S) + |I(S)| = 4 |S|$ with $p(S) = |\partial S|$. Growing a connected subset $T \subseteq P$ from a root vertex one adjacent vertex at a time adds at least two directed internal edges $(x, y)$ and $(y, x)$ at each step, yielding $|I(P)| \ge 2 (|P| - 1)$ for every polyomino $P$, and therefore
+
+\[
+p(P) \le 2 |P| + 2,
+\]
+
+with equality if and only if $P$ is a tree polyomino ($|I(P)| = 2 |P| - 2$). Since $|I(S)|$ is always even, every non-tree polyomino is cyclic ($|I(P)| \ge 2 |P|$) and obeys the sharper bound $p(P) \le 2 |P|$.
+
+Now let $\mathcal{H}$ be any finite family of distinct holes of $P$. Distinct holes are automatically pairwise disjoint, and setting $F = P \cup \bigcup_{H \in \mathcal{H}} H$ produces a polyomino (each hole touches $P$ at the right neighbor of a maximum-$x$ cell). Let $\sigma(u, v) = (v, u)$ denote edge reversal. Three observations yield our master boundary inequality:
+
+\begin{enumerate}
+
+\item $\partial F \subseteq \partial P$: if $(u, v) \in \partial F$, then $u$ cannot lie in any $H \in \mathcal{H}$ because all $4$-neighbors of $H$ lie in $H \cup P \subseteq F$; thus $u \in P$ and $v \notin P$.
+
+\item For each $H \in \mathcal{H}$, $\sigma(\partial H) \subseteq \partial P$: if $(u, v) \in \partial H$, then $u \in H \subseteq \mathbb{Z}^2 \setminus P$ and $v \notin H$, so closure of $H$ forces $v \in P$, hence $(v, u) \in \partial P$.
+
+\item The sets $\partial F$ and $\{\sigma(\partial H) : H \in \mathcal{H}\}$ are pairwise disjoint: the second coordinate of any edge in $\sigma(\partial H)$ belongs to $H \subseteq F$, separating the sets $\sigma(\partial H)$ by disjointness of the holes and separating each of them from $\partial F$ (whose second coordinates lie outside $F$).
+
+\end{enumerate}
+
+Taking cardinalities yields (\leanid{boundary\_decomposition\_multi}) the multi-hole boundary bound
+
+\[
+p(F) + \sum_{H \in \mathcal{H}} p(H) \le p(P) \le 2 |P| + 2.
+\]
+
+This single double-counting bypasses all concavity losses in $|N_4(H)|$: a concave corner $v \in N_4(H)$ with $\deg_H(v) = 2$ enters $P$ as a single cell, yet contributes two distinct directed edges to $\sigma(\partial H) \subseteq \partial P$.
+
+\subsection{Slice projection, bounding-box expansion, and quasi-square attainment}
+
+Partition $\partial S = \partial^{\uparrow} S \sqcup \partial^{\downarrow} S \sqcup \partial^{\rightarrow} S \sqcup \partial^{\leftarrow} S$ into the four cardinal directions. Whenever $S$ is nonempty and meets every column $x \in [x_{\min}(S), x_{\max}(S)]$ and every row $y \in [y_{\min}(S), y_{\max}(S)]$ (which holds for every $4$-connected polyomino and, more generally, every $8$-connected polyplet), the topmost cell in each column yields an edge in $\partial^{\uparrow} S$, the bottommost yields an edge in $\partial^{\downarrow} S$, and the rightmost and leftmost cells in each row yield edges in $\partial^{\rightarrow} S$ and $\partial^{\leftarrow} S$. Thus
+
+\[
+p(S) \ge 2 (W(S) + L(S)),
+\]
+
+and equality holds if and only if each column has a unique upward boundary edge and each row has a unique rightward boundary edge, which is equivalent to orthogonal convexity of $S$ (\leanid{perimeter\_ge\_of\_slices}).
+
+For a single hole $H$ of size $n \ge 1$ inside $P$, set $F = P \cup H$. Selecting cells of $H$ attaining $x_{\min}(H)$, $x_{\max}(H)$, $y_{\min}(H)$, and $y_{\max}(H)$ and stepping one unit outward produces four cells of $P \subseteq F$, proving
+
+\[
+\begin{aligned}
+x_{\min}(F) + 1 &\le x_{\min}(H), & x_{\max}(H) + 1 &\le x_{\max}(F), \\
+y_{\min}(F) + 1 &\le y_{\min}(H), & y_{\max}(H) + 1 &\le y_{\max}(F),
+\end{aligned}
+\]
+
+and hence $W(F) \ge W(H) + 2$ and $L(F) \ge L(H) + 2$. Combining these bounds gives
+
+\[
+\begin{aligned}
+4 (W(H) + L(H)) + 8 &\le 2 (W(F) + L(F)) + 2 (W(H) + L(H)) \\
+&\le p(F) + p(H) \le p(P) \le 2 |P| + 2,
+\end{aligned}
+\]
+
+whence $|P| \ge 2 (W(H) + L(H)) + 3$. Since $n = |H| \le W(H) L(H)$ and $4 W(H) L(H) \le (W(H) + L(H))^2$, we have $2 \sqrt{n} \le W(H) + L(H)$ and therefore $s(n) = \lceil 2 \sqrt{n} \rceil \le W(H) + L(H)$, establishing $|P| \ge 2 s(n) + 3$ (as well as $p(H) \ge 2 s(n)$).
+
+For the matching upper bound, set $s = s(n) \ge 2$, $w = \lfloor (s + 1) / 2 \rfloor$, and $l = \lfloor s / 2 \rfloor$, so $w + l = s$ and $0 \le w - l \le 1$. By definition $(s - 1)^2 < 4 n \le s^2$; parity check gives $s^2 \le 4 w l + 1$ (so $n \le w l$ since $4 n$ is divisible by $4$) and $4 w (l - 1) \le (w + l - 1)^2 = (s - 1)^2 < 4 n$ (so $r = n - w (l - 1)$ satisfies $1 \le r \le w$). Define the single-notch quasi-square hole and filled frame
+
+\begin{gather*}
+H_n = \bigl([0, w) \times [0, l - 1)\bigr) \cup \bigl([0, r) \times \{l - 1\}\bigr), \\
+F_n = \Bigl(\bigl([-1, w] \times [-1, l)\bigr) \cup \bigl([-1, r] \times \{l\}\bigr)\Bigr) \setminus \{(w, -1)\}, \qquad P_n = F_n \setminus H_n.
+\end{gather*}
+
+Then $H_n$ is an orthogonally convex polyomino of size $w (l - 1) + r = n$ and perimeter $2 (w + l) = 2 s$, while $P_n$ is a $4$-connected tree polyomino enclosing $H_n$ as a hole (the omitted corner $(w, -1)$ is only diagonally adjacent to $(w - 1, 0) \in H_n$, and cells $(x, l)$ with $x \ge r + 1$ are not $4$-adjacent to $H_n$) of cardinality
+
+\[
+|P_n| = (w + 2)(l + 1) + (r + 2) - 1 - \bigl(w (l - 1) + r\bigr) = 2 (w + l) + 3 = 2 s(n) + 3.
+\]
+
+Since $(k)^2 \le 4 n - 1 < (k + 1)^2$ is equivalent to $k^2 < 4 n \le (k + 1)^2$, we obtain $s(n) = \lfloor \sqrt{4 n - 1} \rfloor + 1$ and $a(n) = 2 \lfloor \sqrt{4 n - 1} \rfloor + 5$, which is visibly odd and yields all $50$ initial terms $a(0), \ldots, a(49)$. Finally, for any $m \ge 7$, setting $k = \lfloor (m - 3) / 2 \rfloor \ge 2$ and $N = \lfloor k^2 / 4 \rfloor \ge 1$, the relation $2 s(n) + 3 \le m$ is equivalent to $s(n) \le k$, hence to $4 n \le k^2$, that is, $n \le N$; attaching a horizontal tail $[-1 - t, -2] \times \{0\}$ of length $t = m - a(N) \ge 0$ to $(-1, 0) \in P_N$ gives an $m$-omino admitting the hole $H_N$ of size $N$. This completes the proof of Theorem 1.1.
+
+\section{Extremal Rigidity, the \texorpdfstring{$8$}{8}-Corona Cycle, and the Bridge Spectrum}
+
+\subsection{Five-condition rigidity and \texorpdfstring{$2$}{2}-regularity of \texorpdfstring{$N_8(H)$}{N8(H)}}
+
+Every inequality in the chain $4 s(n) + 8 \le 4 (W(H) + L(H)) + 8 \le p(F) + p(H) \le p(P) \le 2 |P| + 2$ becomes an equality when $|P| = 2 s(n) + 3$, forcing (i) $p(P) = 2 |P| + 2$ (so $P$ is a tree polyomino), (iii) $p(H) = 2 (W(H) + L(H))$ and $p(F) = 2 (W(F) + L(F))$ (so $H$ and $F = P \cup H$ are orthogonally convex), (iv) $W(H) + L(H) = s(n)$, and (v) $(W(F), L(F)) = (W(H) + 2, L(H) + 2)$. If $P$ admitted a second hole $H' \ne H$, applying the multi-hole decomposition to $\mathcal{H} = \{H, H'\}$ would give $p(P \cup H \cup H') + p(H) + p(H') \le p(P) = 4 s(n) + 8$, impossible since $p(P \cup H \cup H') \ge 2 (W(H) + L(H) + 4) = 2 s(n) + 8$ and $p(H') \ge 4$. Conversely, if (i) and (iii)--(v) hold, every edge $(u, v) \in \partial P$ satisfies either $v \in H$ (hence $(u, v) \in \sigma(\partial H)$) or $v \notin P \cup H$ (hence $(u, v) \in \partial F$), so $2 |P| + 2 = p(P) \le p(F) + p(H) = 4 s(n) + 8$ and $|P| = 2 s(n) + 3$.
+
+Let $H$ be any orthogonally convex polyomino. No cell $v \notin H$ can have two opposite $4$-neighbors in $H$, so $\deg_H(v) \in \{1, 2\}$ for every $v \in N_4(H)$, and double-counting $\partial H$ by endpoints in $N_4(H)$ yields
+
+\[
+2 (W(H) + L(H)) = p(H) = \sum_{v \in N_4(H)} \deg_H(v) = |N_4(H)| + c(H).
+\]
+
+Moreover, any two consecutive columns $x$ and $x + 1$ of $H$ share at least one occupied row (by following a $4$-walk in $H$ across the cut between $\le x$ and $\ge x + 1$), and symmetrically for adjacent rows. Consequently, $c(H) = 0$ forces adjacent columns of $H$ to have identical vertical intervals, so $c(H) = 0$ holds if and only if $|H| = W(H) L(H)$.
+
+Using the same adjacent-column and adjacent-row overlap property, we analyze $N_8(H)$ and the pure-diagonal complement $D(H) = N_8(H) \setminus N_4(H)$:
+
+\begin{itemize}
+
+\item \emph{Independence of $D(H)$:} no two cells of $D(H)$ are $4$-adjacent, and no $v = (x, y) \in D(H)$ can have two opposite diagonal neighbors in $H$, because orthogonal convexity together with the overlapping-slice intervals between their columns or rows forces one of $v$ or its $4$-neighbors into $H$.
+
+\item \emph{$2$-regularity of $N_8(H)$:} if $v \in N_4(H)$ has $\deg_H(v) = 2$, its two non-$H$ edge-neighbors lie in $N_8(H)$; if $v \in N_4(H)$ has $\deg_H(v) = 1$, its two perpendicular edge-neighbors lie in $N_8(H)$ while the edge-neighbor opposite to $H$ lies outside $N_8(H)$ (verified for one orientation and transported by the dihedral symmetries $(-x, y)$, $(y, x)$, and $(-y, -x)$); if $v \in D(H)$ has unique diagonal $H$-neighbor $(x + \epsilon_x, y + \epsilon_y)$, its two flanking neighbors $(x + \epsilon_x, y)$ and $(x, y + \epsilon_y)$ lie in $N_4(H) \subseteq N_8(H)$, whereas $(x - \epsilon_x, y)$ and $(x, y - \epsilon_y)$ lie outside $N_4(H)$ and (by independence of $D(H)$) outside $D(H)$.
+
+\item \emph{Exact counts:} because $N_8(H)$ is $2$-regular, $|I(N_8(H))| = 2 |N_8(H)|$ and $p(N_8(H)) = 2 |N_8(H)|$. Meanwhile $N_8(H) \cup H$ is orthogonally convex of spans $(W(H) + 2, L(H) + 2)$, so $2 |N_8(H)| = p(N_8(H)) = p(N_8(H) \cup H) + p(H) = 4 (W(H) + L(H)) + 8$, giving $|N_8(H)| = 2 (W(H) + L(H)) + 4$ and $|D(H)| = |N_8(H)| - |N_4(H)| = 4 + c(H)$.
+
+\item \emph{Corona component count:} every component $C$ of $N_4(H)$ has maximum degree at most $2$ and contains a vertex of degree strictly less than $2$ (if the topmost cell $(x_0, y_0)$ in the leftmost column of $C$ has degree $2$ in $C$, then $(x_0 - 1, y_0), (x_0, y_0 + 1) \in H$ and walking down column $x_0$ to $y_b = \min \{z : (x_0 - 1, z) \in H\}$ reaches $(x_0, y_b) \in C$ whose south neighbor lies in $D(H)$), so $N_4(H)$ is a forest and $2 \kappa_4(N_4(H)) + |I(N_4(H))| = 2 |N_4(H)|$. Since $D(H)$ is $4$-independent and $2$-regular in $N_8(H)$, deleting $D(H)$ removes $4 |D(H)|$ directed internal edges: $|I(N_4(H))| = 2 |N_8(H)| - 4 |D(H)| = 2 |N_4(H)| - 2 |D(H)|$, yielding $\kappa_4(N_4(H)) = |D(H)| = 4 + c(H)$.
+
+\end{itemize}
+
+For any extremal pair $(P, H)$ with $|H| = n$, since $N_4(H) \subseteq P$ and $|P| = 2 s(n) + 3$, we immediately obtain $|P \setminus N_4(H)| = (2 s(n) + 3) - (2 s(n) - c(H)) = 3 + c(H)$.
+
+\subsection{Classification of three-bridge indices, prime obstruction, and unbounded bridges}
+
+By Theorem 1.2(2), an extremal pair $(P, H)$ for size $n$ satisfies $|P \setminus N_4(H)| = 3$ if and only if $c(H) = 0$, that is, $n = W(H) L(H)$ with $W(H) + L(H) = s(n)$; conversely, any factorization $n = w l$ with $w + l = s(n)$ gives the rectangular pair $(P_n, [0, w) \times [0, l))$ with $c(H) = 0$ and $3$ bridges. Note that non-square-like composite numbers can satisfy this criterion whenever $(w - l)^2 + 1 < 2 (w + l)$, such as $n = 3 = 1 \cdot 3$ ($s(3) = 4$), $n = 10 = 2 \cdot 5$ ($s(10) = 7$), and $n = 18 = 3 \cdot 6$ ($s(18) = 9$). Among $1 \le n \le 49$, there are $23$ indices admitting no such factorization:
+
+\[
+5, 7, 11, 13, 14, 17, 19, 22, 23, 26, 27, 29, 31, 33, 34, 37, 38, 39, 41, 43, 44, 46, 47.
+\]
+
+In particular, if $p \ge 5$ is prime, the only factorizations of $p$ are $1 \cdot p$ and $p \cdot 1$, for which $(1 + p - 1)^2 = p^2 \ge 5 p > 4 p$, so $1 + p > s(p)$; hence no extremal polyomino for hole size $p$ has $3$ bridges, whereas our single-notch quasi-square $H_p$ has the sole concave corner $(r, l - 1)$ ($c(H_p) = 1$) and attains the minimum bridge count $4$ with $5$ corona components.
+
+To produce arbitrarily large bridge counts inside globally optimal polyominoes, fix any $K \ge 0$, set $t = K (K + 1) / 2$ and $m = t + 1$, and clip a $K$-step diagonal triangle from the northeast corner of $[0, m)^2$:
+
+\begin{gather*}
+H^{(K)} = \{(x, y) \in [0, m)^2 : x + y \le 2 m - 2 - K\}, \\
+F^{(K)} = \bigl\{(x, y) \in [-1, m]^2 : x + y \le 2 m - K\bigr\} \setminus \{(-1, -1)\}, \qquad P^{(K)} = F^{(K)} \setminus H^{(K)}.
+\end{gather*}
+
+Then $n_K = |H^{(K)}| = m^2 - t = m (m - 1) + 1$ satisfies $(2 m - 1)^2 = 4 m (m - 1) + 1 < 4 n_K \le (2 m)^2$, so $s(n_K) = 2 m$, while $|P^{(K)}| = ((m + 2)^2 - t - 1) - (m^2 - t) = 4 m + 3 = a(n_K)$. The degree-$2$ cells of $N_4(H^{(K)})$ are precisely $\{(m - K + j, m - 1 - j) : 0 \le j < K\}$, giving $c(H^{(K)}) = K$, bridge count $3 + K$, and corona component count $4 + K$ (for $K = 1, 2, 3, 4$, one obtains $n_K = 3, 13, 43, 111$ and bridge counts $4, 5, 6, 7$). This proves Theorem 1.2.
+
+\section{Exact Multi-Hole Total-Area Law and Corner L-Pocket Nesting}
+
+\subsection{Inner-box \texorpdfstring{$2$}{2}-connectivity, partition subadditivity, and quarter-square obstruction}
+
+Let $P$ be a polyomino admitting a family $\mathcal{H}$ of $r = |\mathcal{H}| \ge 2$ distinct holes with total area $n = \sum_{H \in \mathcal{H}} |H| \ge 2$, and put $F = P \cup \bigcup_{H \in \mathcal{H}} H$ and $U = \bigcup_{H \in \mathcal{H}} H$. Every hole lies inside the inner box $B_{\mathrm{in}} = [x_{\min}(F) + 1, x_{\max}(F) - 1] \times [y_{\min}(F) + 1, y_{\max}(F) - 1]$ of dimensions $w_{\mathrm{in}} = W(F) - 2 \ge 1$ and $l_{\mathrm{in}} = L(F) - 2 \ge 1$. Because $r \ge 2$, the set $U$ is not $4$-connected. If $\min(w_{\mathrm{in}}, l_{\mathrm{in}}) = 1$, then $U$ is a proper subset of $B_{\mathrm{in}}$, so $w_{\mathrm{in}} + l_{\mathrm{in}} = w_{\mathrm{in}} l_{\mathrm{in}} + 1 \ge n + 2 \ge s(n + 2)$. If $w_{\mathrm{in}} \ge 2$ and $l_{\mathrm{in}} \ge 2$, deleting any single cell $z$ from $B_{\mathrm{in}}$ leaves a $4$-connected set (\leanid{box\_sdiff\_singleton\_connected}), so $|B_{\mathrm{in}} \setminus U| \ge 2$, giving $w_{\mathrm{in}} l_{\mathrm{in}} \ge n + 2$ and hence $w_{\mathrm{in}} + l_{\mathrm{in}} \ge s(n + 2)$. In all cases,
+
+\[
+W(F) + L(F) \ge s(n + 2) + 4.
+\]
+
+For the hole-perimeter sum $\sum_{H \in \mathcal{H}} p(H) \ge 2 \sum_{H \in \mathcal{H}} s(|H|)$, strict subadditivity $s(a) + s(b) \ge s(a + b) + 1$ holds for all $a, b \ge 1$ (since $u, v \ge 2$ gives $u^2 + v^2 \le (u + v - 1)^2$), and for $a, b \ge 2$ one has $u = s(a) \ge 3$ and $v = s(b) \ge 3$, whence
+
+\[
+4 (a + b - 1) + 2 \le u^2 + v^2 - 2 \le (u + v - 2)^2.
+\]
+
+It follows (\leanid{sNat\_sum\_partition}) that $\sum_{H \in \mathcal{H}} s(|H|) \ge s(n - 1) + 2$ always, and that whenever either $r \ge 3$ or $\min_{H \in \mathcal{H}} |H| \ge 2$ with $n - 1$ a quarter-square (so $4 (n - 1) \in \{s(n - 1)^2, s(n - 1)^2 - 1\}$), the stronger bound $\sum_{H \in \mathcal{H}} s(|H|) \ge s(n - 1) + 3$ holds. Combining the multi-hole boundary decomposition with $p(P) \le 2 |P| + 2$ yields the universal baseline
+
+\[
+|P| \ge W(F) + L(F) + \sum_{H \in \mathcal{H}} s(|H|) - 1 \ge s(n + 2) + s(n - 1) + 5.
+\]
+
+When $n - 1$ is not a quarter-square, this equals \leanid{multiHoleFormula n}. When $n - 1 \in \{q^2, q(q + 1)\}$: for $n \in \{2, 3, 5\}$ one already has $s(n + 2) = s(n - 1) + 2$, so $s(n + 2) + s(n - 1) + 5 = 2 s(n - 1) + 7$; for $n \ge 7$, one has $s(n + 2) = s(n - 1) + 1$, so the non-$(n - 1, 1)$ partitions immediately satisfy $|P| \ge (s(n - 1) + 1) + s(n - 1) + 6 = 2 s(n - 1) + 7$. In the remaining case $\mathcal{H} = \{H_1, H_2\}$ with $|H_1| = n - 1$ and $|H_2| = 1$, attaining $|P| \le 2 s(n - 1) + 6$ would force $W(H_1) + L(H_1) = s(n - 1)$ and $w_{\mathrm{in}} + l_{\mathrm{in}} \le s(n - 1) + 1$. Since $n - 1 = q^2$ (with $s(n - 1) = 2 q$) or $n - 1 = q (q + 1)$ (with $s(n - 1) = 2 q + 1$), the AM--GM inequality forces $|H_1| = W(H_1) L(H_1)$, so $H_1$ fills its entire $W(H_1) \times L(H_1)$ bounding box, while $w_{\mathrm{in}} \ge W(H_1)$ and $l_{\mathrm{in}} \ge L(H_1)$ force either $w_{\mathrm{in}} = W(H_1)$ and $l_{\mathrm{in}} \le L(H_1) + 1$ or $l_{\mathrm{in}} = L(H_1)$ and $w_{\mathrm{in}} \le W(H_1) + 1$. Every cell of $B_{\mathrm{in}} \setminus H_1$ is then $4$-adjacent to $H_1$, leaving no placement for the disjoint hole $H_2$ (formalized as \leanid{quarterSquare\_no\_tight\_packing}). Hence $|P| \ge 2 s(n - 1) + 7$.
+
+\subsection{Four-regime attainment and strict L-pocket superiority}
+
+For every $n \ge 2$, the value \leanid{multiHoleFormula n} is attained (\leanid{multiHoleFormula\_mem}) by an explicit two-hole polyomino:
+
+\begin{enumerate}
+
+\item \emph{Quarter-square regime $n - 1 = w l$ with $w + l = s(n - 1)$:} stack $H_2 = \{(w - 1, l + 1)\}$ above the full rectangle $H_1 = [0, w) \times [0, l)$ separated by the wall row $y = l$, with $|P| = (w + 2)(l + 2) + 4 - (w l + 1) = 2 (w + l) + 7 = 2 s(n - 1) + 7$.
+
+\item \emph{Small non-quarter-square values $n \in \{4, 6\}$:} side-by-side pairs $(1 \times 2, 1 \times 2)$ and $(2 \times 2, 1 \times 2)$ separated by a vertical wall achieve $|P| = 14$ and $|P| = 16$.
+
+\item \emph{Full corner L-pocket regime ($n \ge 7$, $s(n + 2) = s(n - 1)$):} form the quasi-square $Q$ of area $n + 2$ and dimensions $w + l = s(n + 2)$ (with $w \ge l \ge 3$), place $H_2 = \{(0, 0)\}$, reserve $\{(1, 0), (0, 1)\} \subset P$ as a two-cell diagonal separator, and set $H_1 = Q \setminus \{(0, 0), (1, 0), (0, 1)\}$ (of area $n - 1$, $4$-connected since $(1, 1) \in H_1$); deleting $(-1, -1)$ gives $|P| = 2 s(n + 2) + 5 = s(n + 2) + s(n - 1) + 5$.
+
+\item \emph{Partial step-pocket regime ($n \ge 7$, $s(n + 2) = s(n - 1) + 1$, $n - 1$ not a quarter-square):} the quasi-square $H_1$ of area $n - 1$ with $w + l = s(n - 1)$ has strict top-row notch $1 \le r < w$, so placing $H_2 = \{(r, l)\}$ directly above the occupied notch cell $(r, l - 1) \in P$ expands the vertical span by only $1$ and yields $|P| = 2 s(n - 1) + 6 = s(n + 2) + s(n - 1) + 5$.
+
+\end{enumerate}
+
+Comparing with $a(n) = 2 s(n) + 3$: when $n - 1$ is a quarter-square, $s(n) = s(n - 1) + 1$ so $a_{\mathrm{multi}}(n) = 2 s(n) + 5 = a(n) + 2$; otherwise $4 (n - 1) \le s(n - 1)^2 - 4$ (as squares modulo $4$ lie in $\{0, 1\}$), so $s(n) = s(n - 1)$ and $s(n + 2) - s(n - 1) \in \{0, 1\}$ yields $a_{\mathrm{multi}}(n) - a(n) \in \{2, 3\}$.
+
+For prescribed hole sizes $(n_1, n_2)$, gluing $P_{n_1}$ with the reflection $(-2 - x, y)$ of $P_{n_2}$ overlaps on at least the three left-wall cells $\{(-1, -1), (-1, 0), (-1, 1)\}$, proving $a_2(n_1, n_2) \le a(n_1) + a(n_2) - 3$. Finally, for $m \ge 4$ and $(n_1, n_2) = (m^2 - 3, 1)$, one has $s(m^2 - 3) = s(m^2) = 2 m$ (since $(2 m - 1)^2 < 4 m^2 - 12$ for $m \ge 4$) and $m^2 - 3$ is not a quarter-square, so $a_2(m^2 - 3, 1) \ge a_{\mathrm{multi}}(m^2 - 2) = 4 m + 5$, achieved by the corner L-pocket $H_1 = [0, m)^2 \setminus \{(0, 0), (1, 0), (0, 1)\}$ and $H_2 = \{(0, 0)\}$ inside $[-1, m]^2 \setminus \{(-1, -1)\}$. By contrast, any horizontal or vertical side-by-side rectangular pair with $w_1 l_1 \ge m^2 - 3$ and $w_2 l_2 \ge 1$ obeys $w_1 + l_1 \ge 2 m$ and $w_2, l_2 \ge 1$, hence $2 (w_1 + w_2) + l_1 + l_2 + \max(l_1, l_2) + 4 \ge 2 (w_1 + l_1) + 7 \ge 4 m + 7$ (and symmetrically for vertical stacking), with equality at $(m, m)$ and $(1, 1)$.
+
+\section{Connectivity-Variant Matrix: Cyclic, Jordan, and King-Connected Enclosures}
+
+\subsection{Cyclic and strong Jordan enclosures}
+
+Restoring the single omitted corner $(w, -1)$ to the canonical frame $P_n$ produces a polyomino $\overline{P}_n = P_n \cup \{(w, -1)\}$ of cardinality $2 s(n) + 4$ that has at least two neighbors of $(w, -1)$ in $P_n$ (hence $|I(\overline{P}_n)| \ge |I(P_n)| + 4 \ge 2 |\overline{P}_n|$, making $\overline{P}_n$ cyclic) and contains the entire $8$-corona $N_8(H_n)$ (making $H_n$ a strong $8$-connected hole of $\overline{P}_n$).
+
+For the cyclic lower bound, replacing $p(P) \le 2 |P| + 2$ by $p(P) \le 2 |P|$ gives $4 s(n) + 8 \le 2 |P|$, hence $|P| \ge 2 s(n) + 4$. For the strong Jordan lower bound, let $H$ be an $8$-connected hole of a polyomino $P$ with $|H| = n$. Since both $H$ and $F = P \cup H$ are $8$-connected, the slice projection inequality applies to both; if $|P| \le 2 s(n) + 3$, equality holds throughout, forcing $W(H) + L(H) = s(n)$ and $H$ orthogonally convex. We prove by strong induction on $|S|$ that every orthogonally convex $8$-connected polyplet $S$ satisfies $|N_8(S)| \ge 2 (W(S) + L(S)) + 4$: if $S$ is $4$-connected, equality holds by Theorem 1.2(2); otherwise, letting $C_1$ be the $4$-component of a minimum-$x$ cell of $S$ and $C_2 = S \setminus C_1$, orthogonal convexity isolates $C_2$ in the strict quadrant $x > x_{\max}(C_1)$ and either $y > y_{\max}(C_1)$ or $y < y_{\min}(C_1)$ attached across a single pure-diagonal bridge, so $C_2$ is itself an orthogonally convex polyplet, $W(S) \le W(C_1) + W(C_2)$, $L(S) \le L(C_1) + L(C_2)$, $|N_8(C_1) \cap C_2| \le 1$, $|N_8(C_2) \cap C_1| \le 1$, and $|(N_8(C_1) \setminus C_2) \cap (N_8(C_2) \setminus C_1)| \le 2$, yielding $|N_8(S)| \ge |N_8(C_1)| + |N_8(C_2)| - 4 \ge 2 (W(S) + L(S)) + 4$. Since $N_8(H) \subseteq P$, this contradicts $|P| \le 2 s(n) + 3$ and proves $a_{4,8}(n) = 2 s(n) + 4$.
+
+\subsection{Telescoping parity--Minkowski proof for \texorpdfstring{$8$}{8}-connected polyplets}
+
+Let $P$ be an $8$-connected polyplet with a $4$-connected hole $H$ of size $n \ge 1$, so $N_4(H) \subseteq P$ and $|P| \ge t = |N_4(H)|$. For $n = 1$ one has $t = 4$. For $n \ge 2$, we give a short self-contained proof of Sieben's inequality \cite[Theorem 5.3]{Sieben2008} (related to the discrete $\ell^1$-ball ordering of Wang and Wang \cite{WangWang1977}) without compressions.
+
+First, for any nonempty finite set $A \subset \mathbb{Z}^2$ and signs $\epsilon_x, \epsilon_y \in \{\pm 1\}$, let $A' = A \cup (A + (\epsilon_x, 0))$ and $A'' = A' \cup (A' + (0, \epsilon_y)) = A + (\{0, \epsilon_x\} \times \{0, \epsilon_y\})$. The extreme cell in each occupied row of $A$ shifts outside $A$, so $|A'| \ge |A| + |\pi_2(A)|$, while $|\pi_1(A')| \ge |\pi_1(A)| + 1$; shifting $A'$ vertically similarly gives $|A''| \ge |A'| + |\pi_1(A')|$, and hence (\leanid{card\_unit\_square\_shift})
+
+\[
+|A + (\{0, \epsilon_x\} \times \{0, \epsilon_y\})| \ge |A| + |\pi_1(A)| + |\pi_2(A)| + 1.
+\]
+
+Partition $H = H_E \sqcup H_O$ into even ($x + y$ even) and odd ($x + y$ odd) cells; since $|H| \ge 2$ and $H$ is $4$-connected, both $H_E$ and $H_O$ are nonempty. Under the rotated lattice bijections $\phi_E(x, y) = ((x + y)/2, (x - y)/2)$ and $\phi_O(x, y) = ((x + y - 1)/2, (x - y - 1)/2)$, set $A = \phi_E(H_E)$ and $B = \phi_O(H_O)$, with projection sizes $c_1 = |\pi_1(A)|$, $r_1 = |\pi_2(A)|$, $c_2 = |\pi_1(B)|$, and $r_2 = |\pi_2(B)|$. The odd and even halves of $N_4(H)$ correspond to $(A + \{0, -1\}^2) \setminus B$ and $(B + \{0, 1\}^2) \setminus A$, so adding the two shift inequalities makes $|A|$ and $|B|$ cancel identically:
+
+\[
+t = |N_4(H)| \ge \bigl(|A| + c_1 + r_1 + 1 - |B|\bigr) + \bigl(|B| + c_2 + r_2 + 1 - |A|\bigr) = c_1 + r_1 + c_2 + r_2 + 2 \ge 6.
+\]
+
+Because every $4$-step in $H$ changes both $x + y$ and $x - y$ by $\pm 1$, the images of $H$ under $x + y$ and $x - y$ are contiguous integer intervals, whose even and odd subsets differ in cardinality by at most $1$; thus $|c_1 - c_2| \le 1$ and $|r_1 - r_2| \le 1$. Writing $p = c_1 + r_1$ and $q = c_2 + r_2$, we have $p + q \le t - 2$, $|p - q| \le 2$, and
+
+\[
+n = |A| + |B| \le c_1 r_1 + c_2 r_2 \le \left\lfloor \frac{p^2}{4} \right\rfloor + \left\lfloor \frac{q^2}{4} \right\rfloor \le \left\lfloor \frac{(t - 2)^2}{8} \right\rfloor + \mathbf{1}_{4 \mid t}.
+\]
+
+Checking residues of $t - 2$ modulo $4$ shows that this bound is equivalent to $8 n - 4 \le (t - 2)^2$, hence to $t \ge \lceil \sqrt{8 n - 4} \rceil + 2$, which in turn agrees with $\lceil 2 \sqrt{2 n} \rceil + 1$ when $2 n - 1 = r^2$ (since then $8 n - 4 = (2 r)^2$) and $\lceil 2 \sqrt{2 n} \rceil + 2$ otherwise.
+
+Conversely, for every $n \ge 2$, letting $t = \lceil \sqrt{8 n - 4} \rceil + 2 = 4 k + \rho$ ($\rho \in \{0, 1, 2, 3\}$), we start from the Aztec diamond $D_{k - 1} = \{(x, y) \in \mathbb{Z}^2 : |x| + |y| \le k - 1\}$ of area $2 k^2 - 2 k + 1$ and peel up to $k - 1$ southeast-rim cells (for $\rho = 0$) or adjoin consecutive spiral layers along the northeast, southeast, and northwest rims of the shell $\{|x| + |y| = k\}$ (for $\rho = 1, 2, 3$), producing a $4$-connected hole $H$ of exact size $n$ whose $4$-corona $P = N_4(H)$ is directly $8$-connected of exact cardinality $t$ (\leanid{kingEnclosingFormula\_mem}).
+
+\section{Polycube Cavities in \texorpdfstring{$\mathbb{Z}^d$}{Zd} and the Dimension-\texorpdfstring{$3$}{3} Phase Transition}
+
+\subsection{Signed-axis spanning-tree filtration and discrete Loomis--Whitney bound}
+
+On $\mathbb{Z}^d$ ($d \ge 2$), two cells $p, q : \mathrm{Fin}\, d \to \mathbb{Z}$ are face-adjacent when $\sum_{i=0}^{d-1} |p_i - q_i| = 1$. For any axis-aligned orthotope $H = \prod_{i=0}^{d-1} [0, L_i)$ with $L_i \ge 1$, its face-corona $N(H)$ is the disjoint union of the $2 d$ facet slabs $S_{i, -} = \{p : p_i = -1,\, \forall j \ne i,\, 0 \le p_j < L_j\}$ and $S_{i, +} = \{p : p_i = L_i,\, \forall j \ne i,\, 0 \le p_j < L_j\}$, of total cardinality $\mathrm{surf}(L) = 2 \sum_{i=0}^{d-1} \prod_{j \ne i} L_j$.
+
+Assign to each cell $p \in \mathbb{Z}^d$ its signed-axis violation set
+
+\[
+\Sigma(p) = \{(i, -) : p_i < 0\} \cup \{(i, +) : p_i \ge L_i\} \subseteq \{0, \dots, d - 1\} \times \{-, +\}.
+\]
+
+Then $\Sigma(p) = \emptyset$ if and only if $p \in H$; every slab cell $v \in S_{i, \pm}$ has singleton support $\Sigma(v) = \{(i, \pm)\}$; and every face-step $u \to v$ satisfies $|\Sigma(v) \setminus \Sigma(u)| \le 1$. Moreover, if $v \in S_{i, \pm}$ and $u \in P$ is adjacent to $v$ (with $P$ disjoint from $H$), then $\Sigma(v) \subseteq \Sigma(u)$: if $u$ and $v$ agree at coordinate $i$ this is immediate, while if they differ at coordinate $i$ then $\Sigma(u) \ne \emptyset$ provides some $(j, \epsilon) \in \Sigma(u)$, which cannot have $j \ne i$ (else $(j, \epsilon) \in \Sigma(v)$) and must have $\epsilon = \pm$ since $L_i \ge 1$. Therefore, growing a connected subset $T \subseteq P$ from a root $r_0 \in S_{0, -}$ one adjacent vertex at a time preserves the invariant
+
+\[
+\left|\bigcup_{p \in T} \Sigma(p)\right| \le 1 + |T \setminus N(H)|,
+\]
+
+because vertices in $N(H)$ add no new signed axes and vertices in $P \setminus N(H)$ add at most one. At $T = P$, since $N(H) \subseteq P$ realizes all $2 d$ signed axes, we obtain $2 d \le 1 + |P \setminus N(H)|$ and hence $|P| \ge \mathrm{surf}(L) + (2 d - 1)$. Attaching the $2 (d - 1)$ corner-rib cells joining $S_{0, -}$ to $S_{j, \pm}$ ($j \ne 0$) plus one cell joining $S_{1, -}$ to $S_{0, +}$ gives a matching polycube of size $\mathrm{surf}(L) + (2 d - 1)$ (\leanid{min\_polycube\_orthotope\_cavity}). By translation and coordinate-swap invariance, every $1$-cell cavity is equivalent to $[0, 1)^d$ (giving $a^{(d)}(1) = 4 d - 1$) and every $2$-cell cavity is equivalent to $[0, 2) \times [0, 1)^{d - 1}$ (giving $a^{(d)}(2) = 6 d - 3$).
+
+For an arbitrary cavity $H \subset \mathbb{Z}^d$ of size $n \ge 1$ enclosed by $P$, each coordinate projection $\pi_i(H) \subset \mathbb{Z}^{d - 1}$ injects twice disjointly into $P$ via the minimum-minus-one and maximum-plus-one cells of every occupied fiber, so $2 |\pi_i(H)| \le |P|$. Combining this with the discrete Loomis--Whitney inequality $n^{d - 1} \le \prod_{i=0}^{d-1} |\pi_i(H)|$ \cite{LoomisWhitney1949} (proved from scratch in \leanid{discrete\_loomis\_whitney} by induction on $d$ and weighted arithmetic-geometric mean across slices of the last coordinate) yields $2^d n^{d - 1} \le |P|^d$, so $a^{(d)}(n) \ge 2 n^{(d - 1)/d}$.
+
+\subsection{Stitched discrete rhombic dodecahedra and failure of the surface-area law for \texorpdfstring{$d \ge 3$}{d >= 3}}
+
+In dimension $d = 2$, rotating an axis-aligned square to an Aztec diamond $D_r$ lowers the site boundary $|N_4(D_r)|$ from $4 \sqrt{n}$ to $2 \sqrt{2} \sqrt{n}$, but all $4 (r + 1)$ cells of $N_4(D_r)$ have the same chessboard parity and are pairwise non-adjacent, so bridging them into a $4$-connected polyomino doubles the count to $4 \sqrt{2} \sqrt{n} \approx 5.657 \sqrt{n} > 4 \sqrt{n}$. In dimension $d = 3$, this obstruction disappears: define the pairwise-$\ell^1$ gauge
+
+\[
+\rho(x, y, z) = \max\bigl(|x| + |y|,\, |x| + |z|,\, |y| + |z|\bigr)
+\]
+
+and, for each integer $k \ge 1$, the discrete rhombic dodecahedron, its exact $6$-corona, and its coordinate-plane stitching skeleton:
+
+\begin{gather*}
+H_k = \{p \in \mathbb{Z}^3 : \rho(p) \le 2 k\}, \qquad N_k = \{p \in \mathbb{Z}^3 : \rho(p) = 2 k + 1\}, \\
+B_k = \bigl\{p \in \mathbb{Z}^3 : \rho(p) = 2 k + 2 \text{ and } |\{i \in \{0, 1, 2\} : p_i = 0\}| = 1\bigr\}, \qquad P_k = N_k \cup B_k.
+\end{gather*}
+
+Slicing the ball $R_m = \{p \in \mathbb{Z}^3 : \rho(p) \le m\}$ along $z \in [-m, m]$ yields exact clipped-square sections of size $(2 (m - |z|) + 1)^2 - 2 c (c + 1)$ with $c = \max(0, m - 2 |z|)$; summing over $z$ (\leanid{card\_rhombicBall\_pair}) gives
+
+\[
+|H_k| = |R_{2 k}| = 16 k^3 + 12 k^2 + 4 k + 1, \qquad |R_{2 k + 1}| = 16 k^3 + 36 k^2 + 28 k + 7,
+\]
+
+and therefore $|N_k| = |R_{2 k + 1}| - |R_{2 k}| = 24 k^2 + 24 k + 6 = 6 (2 k + 1)^2$, while $B_k$ decomposes into twelve disjoint coordinate-plane arcs of length $2 k + 1$, giving $|B_k| = 12 (2 k + 1) = 24 k + 12$ and $|P_k| = 24 k^2 + 48 k + 18 = 6 (2 k + 1)(2 k + 3)$. Because every face-step changes $\rho$ by at most $1$, every face-neighbor of $H_k$ outside $H_k$ lies in $N_k \subset P_k$ (and because $2 k + 1$ is odd, every $w \in N_k$ steps into $H_k$ by decrementing its largest-magnitude coordinate). Crucially, each face of $N_k$ such as $|x| + |y| = 2 k + 1$ is ruled by $6$-connected fibers parallel to the third axis $z$, so every $w \in N_k$ walks inside $N_k$ straight to $z = 0$, where the alternating path through $B_k$ connects all twelve planar rims into a single $6$-connected polycube using only $O(k) = O(|H_k|^{1/3})$ bridge cells.
+
+Table~\ref{tab:rhombic} records the first six stitched rhombic dodecahedra against the cubic isoperimetric benchmark $6 V_k^{2/3}$ \cite{AlonsoCerf1996,Pursey2026}.
+
+\begin{table}[htbp]
+\centering
+\caption{First six stitched discrete rhombic dodecahedra in $\mathbb{Z}^3$ compared against the cubic surface-area benchmark $6 V_k^{2/3}$.}
+\label{tab:rhombic}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $V_k = |H_k|$ & $|N_k|$ & $|B_k|$ & $|P_k|$ & $|P_k| / V_k^{2/3}$ & $6 V_k^{2/3}$ \\
+\midrule
+1 & 33 & 54 & 36 & 90 & 8.7478 & 61.73 \\
+2 & 185 & 150 & 60 & 210 & 6.4680 & 194.80 \\
+3 & 553 & 294 & 84 & 378 & 5.6106 & 404.24 \\
+4 & 1233 & 486 & 108 & 594 & 5.1659 & 689.91 \\
+5 & 2321 & 726 & 132 & 858 & 4.8944 & 1051.80 \\
+6 & 3913 & 1014 & 156 & 1170 & 4.7117 & 1489.90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Note that on each face of $N_k$ every cell simultaneously seals two orthogonal faces of $H_k$ (for $|x| + |y| = 2 k + 1$ with $x, y \ge 1$, both $(x - 1, y, z)$ and $(x, y - 1, z)$ lie in $H_k$), halving the per-cell area cost along oblique faces while costing only $O(V_k^{1/3})$ stitching cells. For $k = m + 3 \ge 3$, expanding $V_k^2 - ((2 k + 1)(2 k + 3))^3$ in $m \ge 0$ has strictly positive coefficients, proving $|P_k| < 6 V_k^{2/3}$ for every $k \ge 3$; as $k \to \infty$, $|P_k| / V_k^{2/3} \to 24 / 16^{2/3} = 3 \cdot 2^{1/3} < 4$ (as $3^3 \cdot 2 = 54 < 64$).
+
+Finally, for any $d \ge 3$ and $k \ge 1$, set $L_k = \lceil V_k^{1/3} \rceil$ and take the prism cavity $\widetilde{H}_k = H_k \times [0, L_k)^{d - 3} \subset \mathbb{Z}^d$ of size $\widetilde{V}_k = V_k L_k^{d - 3}$, enclosed by the union of the lateral tube $N_k \times [0, L_k)^{d - 3}$, the base-slice bridge $B_k \times \{0\}^{d - 3}$, the $2 (d - 3)$ axial caps $H_k \times C_{j, \pm}$, and $2 (d - 3)$ single link cells joining $((2 k + 1, 0, 0), 0)$ to each cap, of exact total size
+
+\[
+M_k = 6 (2 k + 1)^2 L_k^{d - 3} + 2 (d - 3) V_k L_k^{d - 4} \mathbf{1}_{d \ge 4} + 12 (2 k + 1) + 2 (d - 3).
+\]
+
+Since $L_k / V_k^{1/3} \to 1$ and $\widetilde{V}_k^{(d - 1)/d} \sim V_k^{(d - 1)/3}$, dividing by $\widetilde{V}_k^{(d - 1)/d}$ sends the lateral term to $3 \cdot 2^{1/3}$, the cap term to $2 (d - 3)$, and the bridge and link terms to $0$, proving $M_k / \widetilde{V}_k^{(d - 1)/d} \to 2 d - 6 + 3 \cdot 2^{1/3} < 2 d - 2$ for every $d \ge 3$. Thus $d = 2$ is the unique dimension $d \ge 2$ in which the minimum cavity-enclosing polycube size obeys $a^{(d)}(n) \ge 2 d n^{(d - 1)/d}$ for all $n \ge 1$.
+
+\section{Formal Verification in Lean 4}
+
+All definitions, constructions, and theorems of this paper are formalized in the self-contained module \leanid{OeisA283056.lean} (8,957 lines, five Mathlib imports), organized in the namespace \leandecl{OeisA283056}{67} with 44 public definitions and 23 exported theorems. The module compiles without warnings under strict style and hygiene linters, uses no unproven placeholders, custom axioms, or kernel-reflection tactics, and depends solely on the three standard axioms \leanid{propext}, \leanid{Classical.choice}, and \leanid{Quot.sound}. Table~\ref{tab:lean} maps every principal theorem in the paper to its verified Lean declaration in \leanid{OeisA283056} and exact starting line number.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in \leanid{OeisA283056.lean} (namespace \leanid{OeisA283056}).}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Lean declaration (line) \\
+\midrule
+Theorem 1.1(1): complement component & \leandecl{isHole\_iff\_complement\_component}{428} \\
+Theorem 1.1(2): integer square-root identity & \leandecl{ceil\_two\_sqrt\_eq\_nat\_sqrt}{1227} \\
+Theorem 1.1(2): perimeter (A027709) & \leandecl{min\_polyomino\_perimeter}{1539} \\
+Theorem 1.1(2): resolution of OEIS A283056 & \leandecl{oeis\_a283056}{1554} \\
+Theorem 1.1(2): closed forms and oddness & \leandecl{minEnclosingSize\_eq\_and\_odd}{1567} \\
+Theorem 1.1(2): values $a(0), \ldots, a(49)$ & \leandecl{minEnclosingSize\_initial\_fifty}{1580} \\
+Theorem 1.1(3): dual quarter-square law & \leandecl{dual\_max\_enclosed\_hole}{1630} \\
+Theorem 1.2(1): extremal rigidity & \leandecl{extremal\_enclosing\_iff}{1714} \\
+Theorem 1.2(2): $2$-regular $8$-corona & \leandecl{orthogonallyConvex\_corona8\_structure}{2479} \\
+Theorem 1.2(2): corona-bridge cancellation & \leandecl{extremal\_corona\_bridge\_law}{3128} \\
+Theorem 1.2(3): $3$-bridge criterion & \leandecl{three\_bridge\_classification\_and\_spectrum}{3158} \\
+Theorem 1.3(1): multi-hole total-area law & \leandecl{min\_multi\_hole\_size}{4742} \\
+Theorem 1.3(2): $\{2, 3\}$ fragmentation gap & \leandecl{multiHole\_fragmentation\_gap}{4849} \\
+Theorem 1.3(3): two-hole L-pockets & \leandecl{two\_hole\_subadditivity\_and\_lpocket}{4951} \\
+Theorem 1.4(1): cyclic minimum & \leandecl{min\_cyclic\_enclosing\_size}{5243} \\
+Theorem 1.4(2): strong Jordan minimum & \leandecl{min\_strong\_enclosing\_size}{5302} \\
+Theorem 1.4(3): $8$-connected polyplets & \leandecl{min\_king\_enclosing\_size}{6987} \\
+Theorem 1.5: $d = 2$ specialization & \leandecl{polycubeCavitySizes\_two\_eq}{7070} \\
+Theorem 1.5(1): $\mathbb{Z}^d$ orthotope cavity & \leandecl{min\_polycube\_orthotope\_cavity}{7128} \\
+Theorem 1.5(1): unit and domino & \leandecl{min\_polycube\_unit\_and\_domino\_cavity}{7530} \\
+Theorem 1.5(2): Loomis--Whitney bound & \leandecl{polycube\_cavity\_loomis\_whitney\_lower}{7801} \\
+Theorem 1.5(3): rhombic dodecahedra & \leandecl{polycube\_dim3\_rhombic\_dodecahedron}{8523} \\
+Theorem 1.5(4): phase transition & \leandecl{polycube\_dimensional\_phase\_transition}{8810} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\begin{thebibliography}{99}
+
+\bibitem{AlonsoCerf1996}
+Laurent Alonso and Rapha\"el Cerf, \emph{The three dimensional polyominoes of minimal area}, Electron. J. Combin. \textbf{3} (1996), no.~1, Research Paper 27, 39~pp., \url{https://doi.org/10.37236/1251}.
+
+\bibitem{BollobasLeader1991}
+B\'ela Bollob\'as and Imre Leader, \emph{Edge-isoperimetric inequalities in the grid}, Combinatorica \textbf{11} (1991), no.~4, 299--314, \url{https://doi.org/10.1007/BF01275667}.
+
+\bibitem{Cieplowski2015}
+Tim Cieplowski, \emph{Sequence A262767: Minimum perimeter of a rectangle with area $n$ and integer sides}, The On-Line Encyclopedia of Integer Sequences, September 30, 2015, \url{https://oeis.org/A262767}.
+
+\bibitem{Custance1999}
+Jonathan Custance, \emph{Sequence A027709: Minimal perimeter of polyomino with $n$ square cells}, The On-Line Encyclopedia of Integer Sequences, December 11, 1999, \url{https://oeis.org/A027709}.
+
+\bibitem{Golomb1994}
+Solomon~W. Golomb, \emph{Polyominoes: Puzzles, Patterns, Problems, and Packings}, 2nd~ed., Princeton Univ. Press, Princeton, NJ, 1994, \url{https://doi.org/10.1515/9780691215051}.
+
+\bibitem{HararyHarborth1976}
+Frank Harary and Heiko Harborth, \emph{Extremal animals}, J. Combin. Inform. System Sci. \textbf{1} (1976), no.~1, 1--8.
+
+\bibitem{Heino2015}
+Juhani Heino, \emph{Sequence A261491: $a(n) = \lceil 2 + \sqrt{8 n - 4} \rceil$}, The On-Line Encyclopedia of Integer Sequences, August 21, 2015, \url{https://oeis.org/A261491}.
+
+\bibitem{Kamenetsky2017}
+Dmitry Kamenetsky, \emph{Sequence A283056: Size of the smallest polyomino that admits a hole of size $n$}, The On-Line Encyclopedia of Integer Sequences, February 27, 2017 (extended through $a(49)$ with comments by Peter Exley, March 25 and June 7, 2026), \url{https://oeis.org/A283056}.
+
+\bibitem{LoomisWhitney1949}
+L.~H. Loomis and H.~Whitney, \emph{An inequality related to the isoperimetric inequality}, Bull. Amer. Math. Soc. \textbf{55} (1949), no.~10, 961--962, \url{https://doi.org/10.1090/S0002-9904-1949-09320-5}.
+
+\bibitem{MalenRoldanRoa2020}
+Greg Malen and Erika Berenice Rold\'an-Roa, \emph{Extremal topological and geometric problems for polyominoes}, Electron. J. Combin. \textbf{27} (2020), no.~2, Paper No.~2.56, 33~pp., \url{https://doi.org/10.37236/9086}.
+
+\bibitem{MalenRoldanToala2023}
+Greg Malen, \'Erika Rold\'an, and Rosemberg Toal\'a-Enr\'{\i}quez, \emph{Extremal $\{p, q\}$-animals}, Ann. Comb. \textbf{27} (2023), no.~1, 169--209, \url{https://doi.org/10.1007/s00026-022-00631-1}.
+
+\bibitem{Pursey2026}
+Stephen~J. Pursey, \emph{Sequence A399136: $a(n)$ is the smallest number of cells in a polycube that has a cavity consisting of exactly $n$ cells}, The On-Line Encyclopedia of Integer Sequences, August 19, 2026, \url{https://oeis.org/A399136}.
+
+\bibitem{Sieben2008}
+N\'andor Sieben, \emph{Polyominoes with minimum site-perimeter and full set achievement games}, European J. Combin. \textbf{29} (2008), no.~1, 108--117, \url{https://doi.org/10.1016/j.ejc.2006.12.008}.
+
+\bibitem{SloaneA002620}
+N.~J.~A. Sloane, \emph{Sequence A002620: Quarter-squares: $a(n) = \lfloor n / 2 \rfloor \lceil n / 2 \rceil$}, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A002620}.
+
+\bibitem{WangWang1977}
+Da-Lun Wang and Ping Wang, \emph{Discrete isoperimetric problems}, SIAM J. Appl. Math. \textbf{32} (1977), no.~4, 860--870, \url{https://doi.org/10.1137/0132073}.
+
+\bibitem{YackelMeyerChristou1997}
+Jonathan Yackel, Robert~R. Meyer, and Ioannis Christou, \emph{Minimum-perimeter domain assignment}, Math. Program. \textbf{78} (1997), no.~2, 283--303, \url{https://doi.org/10.1007/BF02614375}.
+
+\end{thebibliography}
+
+\end{document}

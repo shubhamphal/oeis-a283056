@@ -1,0 +1,224 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Minimum Polyominoes Enclosing Given Holes, Extremal Rigidity, Multi-Hole Nesting, Connectivity Regimes, and Polycube Cavities (OEIS A283056)"
+  description: >-
+    Self-contained Lean 4 affirmative resolution of the conjecture on OEIS
+    sequence A283056 (posed by Dmitry Kamenetsky on February 27, 2017 and
+    extended through a(49) by Peter Exley on June 7, 2026), together with the
+    companion 15-page AMS LaTeX paper in paper/oeis_a283056.tex. Proves that for
+    every n >= 1 the smallest polyomino admitting a finite 4-connected hole of
+    size n has exact cardinality a(n) = 2 * ceil(2 * sqrt(n)) + 3 =
+    2 * floor(sqrt(4 * n - 1)) + 5 (including Harary-Harborth minimal perimeter
+    2 * ceil(2 * sqrt(n)), all 50 values a(0)..a(49), and the dual
+    quarter-square maximum enclosed hole floor(floor((m - 3) / 2)^2 / 4) for
+    m >= 7). Establishes five-condition extremal rigidity, 2-regular 8-corona
+    structure and exact corona-bridge cancellation (classifying 3-bridge hole
+    sizes, proving least bridge count 4 for all primes p >= 5, and realizing
+    arbitrarily large bridge counts), the zero-exception multi-hole total-area
+    law with {2, 3} fragmentation gap and corner L-pocket nesting, exact cyclic,
+    strong Jordan, and 8-connected polyplet thresholds, and exact Z^d orthotope,
+    unit, domino, Loomis-Whitney, and 3D stitched rhombic dodecahedron theorems
+    demonstrating a sharp sub-surface-area phase transition for all d >= 3.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.CO", "math.MG"]
+  msc2020: ["05B50", "52C05", "05A15", "05C10", "52A38"]
+
+sources:
+  - title: "Minimum Polyominoes Enclosing Given Holes: Exact Resolution of OEIS A283056, Extremal Rigidity, Multi-Hole Nesting, Connectivity Regimes, and Polycube Cavities"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/oeis_a283056.tex"
+    relationship: "other"
+    note: "Original unconditional proof of a(n) = 2 * ceil(2 * sqrt(n)) + 3 for OEIS A283056, complete extremal rigidity and corona-bridge spectrum (refuting the universal 3-bridge assertion on all primes p >= 5), exact multi-hole total-area formula and corner L-pocket nesting, cyclic/strong-Jordan/king-connected thresholds, and higher-dimensional polycube cavity theorems with stitched discrete rhombic dodecahedra; formalized in OeisA283056.lean with companion paper paper/oeis_a283056.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Sequence A283056: Size of the smallest polyomino that admits a hole of size n."
+    authors:
+      - "Dmitry Kamenetsky"
+      - "Peter Exley"
+    type: "website"
+    location: "https://oeis.org/A283056"
+    relationship: "background"
+    note: "Source OEIS entry A283056 (authored by Dmitry Kamenetsky on February 27, 2017, asking whether a(n) = A027709(n) + 3 for all n >= 1; extended through a(49) on March 25 and June 7, 2026 by Peter Exley with explicit open global-minimality conjecture and 3-bridge comment)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete self-contained proof in OeisA283056 of all twenty-three exported
+    theorems, covering complement-component hole characterization, integer
+    square-root identity, Harary-Harborth minimal polyomino perimeter (A027709),
+    exact OEIS A283056 minimum enclosing size, oddness, a(0)..a(49), dual
+    quarter-square maximum enclosed hole (A002620), five-condition extremal
+    rigidity, 2-regular 8-corona structure, corona-bridge cancellation,
+    3-bridge classification with prime obstruction and unbounded bridge
+    spectrum, exact multi-hole total-area law, {2, 3} fragmentation gap,
+    wall-sharing subadditivity and corner L-pocket nesting, exact cyclic,
+    strong Jordan, and 8-connected polyplet (A261491) thresholds, Z^d orthotope,
+    unit, and domino polycube cavities, discrete Loomis-Whitney lower bound,
+    3D stitched rhombic dodecahedra (A399136), and the d = 2 vs d >= 3
+    asymptotic phase transition.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 2 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from OEIS sequence A283056 (February 27, 2017; extended June 7, 2026); formalized directly over five Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the directed-boundary, 8-corona rigidity, multi-hole L-pocket, parity-Minkowski, and Z^d polycube cavity proofs, formalized OeisA283056.lean, and prepared paper/oeis_a283056.tex."
+
+fidelity:
+  divergences: >-
+    None. Polyominoes are modeled directly as nonempty finite 4-connected
+    subsets of Z x Z under Manhattan adjacency Adj4; holes are modeled via
+    IsHole (verified equivalent to finite 4-connected components of (Z x Z) \ P
+    in isHole_iff_complement_component); oeis_a283056 proves IsLeast
+    (enclosingSizes n) (2 * ceil(2 * sqrt(n)) + 3) for every n >= 1 (with
+    convention minEnclosingSize 0 = 0 verified alongside a(1)..a(49) in
+    minEnclosingSize_initial_fifty); and polycubeCavitySizes_two_eq verifies
+    exact agreement of the d-dimensional polycube cavity definition at d = 2.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel, leanchecker, and comparator across all twenty-three exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity check against OEIS A283056 and all fifty tabulated terms a(0)..a(49), independent numerical and lattice-enumeration verification of Tables 1 and 2, and programmatic declaration-level alignment check against paper/oeis_a283056.tex."
+
+alignment:
+  namespace: "OeisA283056"
+  statements:
+    - source: "Theorem 1.1(1) (paper/oeis_a283056.tex); complement-component hole characterization"
+      lean: "OeisA283056.isHole_iff_complement_component"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that IsHole P H holds iff H equals the 4-connected component of some cell of (Z x Z) \\ P inside (Z x Z) \\ P."
+    - source: "Theorem 1.1(2) (paper/oeis_a283056.tex); integer square-root identity"
+      lean: "OeisA283056.ceil_two_sqrt_eq_nat_sqrt"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves ceil(2 * sqrt(n)) = Nat.sqrt (4 * n - 1) + 1 for every n >= 1."
+    - source: "Theorem 1.1(2) (paper/oeis_a283056.tex); Harary-Harborth minimal polyomino perimeter (OEIS A027709)"
+      lean: "OeisA283056.min_polyomino_perimeter"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that the least unit-edge perimeter of an n-cell polyomino is 2 * ceil(2 * sqrt(n)) for all n >= 1."
+    - source: "Theorem 1.1(2) (paper/oeis_a283056.tex); exact resolution of OEIS A283056"
+      lean: "OeisA283056.oeis_a283056"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves IsLeast (enclosingSizes n) (2 * ceil(2 * sqrt(n)) + 3) for every integer n >= 1."
+    - source: "Theorem 1.1(2) (paper/oeis_a283056.tex); closed forms and oddness of minEnclosingSize"
+      lean: "OeisA283056.minEnclosingSize_eq_and_odd"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves minEnclosingSize n = 2 * ceil(2 * sqrt(n)) + 3 = 2 * Nat.sqrt (4 * n - 1) + 5 and Odd (minEnclosingSize n) for all n >= 1."
+    - source: "Theorem 1.1(2) (paper/oeis_a283056.tex); initial fifty OEIS A283056 terms a(0)..a(49)"
+      lean: "OeisA283056.minEnclosingSize_initial_fifty"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Verifies exact agreement of minEnclosingSize on 0..49 with all fifty tabulated values of OEIS A283056."
+    - source: "Theorem 1.1(3) (paper/oeis_a283056.tex); dual quarter-square maximum enclosed hole (OEIS A002620)"
+      lean: "OeisA283056.dual_max_enclosed_hole"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that every hole-enclosing polyomino has size at least 7 and that for m >= 7 the maximum hole size enclosed by an m-omino is ((m - 3) / 2)^2 / 4."
+    - source: "Theorem 1.2(1) (paper/oeis_a283056.tex); five-condition extremal rigidity"
+      lean: "OeisA283056.extremal_enclosing_iff"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Characterizes extremal pairs (P, H) with |H| = n >= 1 and |P| = a(n) via tree structure of P, uniqueness of H, orthogonal convexity of H and P union H, xSpan H + ySpan H = ceil(2 * sqrt(n)), and unit span expansion."
+    - source: "Theorem 1.2(2) (paper/oeis_a283056.tex); 2-regular 8-corona structure"
+      lean: "OeisA283056.orthogonallyConvex_corona8_structure"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that for every orthogonally convex polyomino H, corona8 H is 2-regular of size 2 * (xSpan H + ySpan H) + 4 and corona8 H \\ corona4 H is 4-independent of size 4 + concaveCount H."
+    - source: "Theorem 1.2(2) (paper/oeis_a283056.tex); exact corona-bridge cancellation law"
+      lean: "OeisA283056.extremal_corona_bridge_law"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves |corona4 H| + c(H) = 2 * ceil(2 * sqrt(n)), |P \\ corona4 H| = 3 + c(H), numComponents4 (corona4 H) = 4 + c(H), and c(H) = 0 iff |H| = xSpan H * ySpan H for every extremal pair."
+    - source: "Theorem 1.2(3) (paper/oeis_a283056.tex); 3-bridge classification, prime obstruction, and unbounded bridge spectrum"
+      lean: "OeisA283056.three_bridge_classification_and_spectrum"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that a 3-bridge extremal pair exists iff n = w * l with w + l = ceil(2 * sqrt(n)), that the least extremal bridge count is 4 for every prime p >= 5, and that bridge count 3 + K is attained for every K >= 0."
+    - source: "Theorem 1.3(1) (paper/oeis_a283056.tex); exact zero-exception multi-hole total-area law"
+      lean: "OeisA283056.min_multi_hole_size"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves IsLeast (multiHoleSizes n) (multiHoleFormula n) for every integer n >= 2."
+    - source: "Theorem 1.3(2) (paper/oeis_a283056.tex); universal {2, 3} multi-hole fragmentation penalty"
+      lean: "OeisA283056.multiHole_fragmentation_gap"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves multiHoleFormula n - minEnclosingSize n in {2, 3} for all n >= 2, with value 2 at m^2 + 1 (m >= 1) and 3 at m^2 (m >= 2)."
+    - source: "Theorem 1.3(3) (paper/oeis_a283056.tex); wall-sharing subadditivity and corner L-pocket nesting"
+      lean: "OeisA283056.two_hole_subadditivity_and_lpocket"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves strict subadditivity k + 3 <= a(n1) + a(n2) for two-hole enclosures and exact minimum 4 * m + 5 on (m^2 - 3, 1) for m >= 4, strictly beating the side-by-side rectangular minimum 4 * m + 7."
+    - source: "Theorem 1.4(1) (paper/oeis_a283056.tex); minimum cyclic enclosing polyomino"
+      lean: "OeisA283056.min_cyclic_enclosing_size"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves IsLeast (cyclicEnclosingSizes n) (2 * ceil(2 * sqrt(n)) + 4) for every n >= 1."
+    - source: "Theorem 1.4(2) (paper/oeis_a283056.tex); minimum strong Jordan (8-connected hole) enclosure"
+      lean: "OeisA283056.min_strong_enclosing_size"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves IsLeast (strongEnclosingSizes n) (2 * ceil(2 * sqrt(n)) + 4) for every n >= 1."
+    - source: "Theorem 1.4(3) (paper/oeis_a283056.tex); minimum 8-connected polyplet enclosure (OEIS A261491)"
+      lean: "OeisA283056.min_king_enclosing_size"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves IsLeast (kingEnclosingSizes n) (kingEnclosingFormula n) and kingEnclosingFormula n = ceil(sqrt(8 * n - 4)) + 2 for every n >= 1."
+    - source: "Theorem 1.5 (paper/oeis_a283056.tex); two-dimensional specialization of polycube cavities"
+      lean: "OeisA283056.polycubeCavitySizes_two_eq"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves polycubeCavitySizes 2 n = enclosingSizes n for every n."
+    - source: "Theorem 1.5(1) (paper/oeis_a283056.tex); exact Z^d orthotope cavity minimum"
+      lean: "OeisA283056.min_polycube_orthotope_cavity"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that the least polycube size enclosing the d-dimensional orthotope prod_i [0, L_i) (d >= 2, L_i >= 1) is orthotopeSurface L + (2 * d - 1)."
+    - source: "Theorem 1.5(1) (paper/oeis_a283056.tex); unit and domino Z^d polycube cavities"
+      lean: "OeisA283056.min_polycube_unit_and_domino_cavity"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves IsLeast (polycubeCavitySizes d 1) (4 * d - 1) and IsLeast (polycubeCavitySizes d 2) (6 * d - 3) for all d >= 2."
+    - source: "Theorem 1.5(2) (paper/oeis_a283056.tex); discrete Loomis-Whitney lower bound for polycube cavities"
+      lean: "OeisA283056.polycube_cavity_loomis_whitney_lower"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves 2^d * n^(d - 1) <= m^d and 2 * n^((d - 1) / d) <= m for every m-cell polycube in Z^d (d >= 2) enclosing an n-cell cavity (n >= 1)."
+    - source: "Theorem 1.5(3) (paper/oeis_a283056.tex); 3D stitched discrete rhombic dodecahedra (OEIS A399136)"
+      lean: "OeisA283056.polycube_dim3_rhombic_dodecahedron"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves that for k >= 1 a polycube of size 6(2k + 1)(2k + 3) in Z^3 encloses a cavity of size V_k = 16k^3 + 12k^2 + 4k + 1, strictly below 6 V_k^(2/3) for k >= 3, with limiting ratio 3 * 2^(1/3) < 4."
+    - source: "Theorem 1.5(4) (paper/oeis_a283056.tex); dimensional phase transition between d = 2 and d >= 3"
+      lean: "OeisA283056.polycube_dimensional_phase_transition"
+      module: "OeisA283056"
+      status: "proved"
+      note: "Proves m >= 4 n^(1/2) + 3 in dimension 2 whereas every dimension d >= 3 admits cavities N_k enclosed by M_k cells with M_k / N_k^((d - 1) / d) -> 2d - 6 + 3 * 2^(1/3) < 2d - 2."
